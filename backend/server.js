@@ -6,6 +6,11 @@ import { MongoClient, ObjectId } from "mongodb";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { ensureProductCollection, registerProductRoutes } from "./routes/products.js";
+import { ensureCartCollection, registerCartRoutes } from "./routes/cart.js";
+import { ensureOrderCollection, registerOrderRoutes } from "./routes/orders.js";
+import { registerOrderHistoryRoutes } from "./routes/order-history.js";
+import { ensureConversationCollections, registerConversationRoutes } from "./routes/conversations.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -59,6 +64,11 @@ app.use(
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
+registerProductRoutes(app, { db, auth });
+registerCartRoutes(app, { db, auth });
+registerOrderRoutes(app, { db, auth, client });
+registerOrderHistoryRoutes(app, { db, auth });
+registerConversationRoutes(app, { db, auth, client });
 app.get("/", (req, res) => {
   res.send("Welcome to ShopSmart Server");
 });
@@ -277,10 +287,26 @@ app.patch("/api/admin/users/:userId/role", async (req, res) => {
   }
 });
 
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error instanceof SyntaxError && error.status === 400 && Object.hasOwn(error, "body")) {
+    return res.status(400).json({ message: "Request body must contain valid JSON." });
+  }
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ message: "Request body is too large." });
+  }
+  console.error("Unhandled API request error:", error.message);
+  return res.status(500).json({ message: "Unable to process this request." });
+});
+
 const startServer = async () => {
   try {
     await client.connect();
     await db.command({ ping: 1 });
+    await ensureProductCollection(db);
+    await ensureCartCollection(db);
+    await ensureOrderCollection(db);
+    await ensureConversationCollections(db);
 
     console.log("MongoDB connected successfully");
 

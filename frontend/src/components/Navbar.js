@@ -9,6 +9,7 @@ import { authClient } from "@/lib/auth-client";
 const links = [
   { label: "Home", href: "/" },
   { label: "Products", href: "/products" },
+  { label: "Cart", href: "/cart" },
   { label: "About", href: "/about" },
 ];
 
@@ -61,6 +62,8 @@ export default function Navbar() {
       {profileOpen && <div role="menu" className={mobile ? "space-y-1 pl-2" : "absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white py-2 shadow-xl"}>
         <div className={mobile ? "px-3 py-2" : "border-b border-slate-100 px-4 py-3"}><p className="truncate text-sm font-bold text-slate-900">{user.name || "Your account"}</p><p className="truncate text-xs text-slate-500">{user.email}</p></div>
         <Link role="menuitem" onClick={() => { setProfileOpen(false); closeMenu(); }} href="/dashboard" className="block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Dashboard</Link>
+        {String(user.role || "customer").toLowerCase() === "customer" && <Link role="menuitem" onClick={() => { setProfileOpen(false); closeMenu(); }} href="/orders" className="block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Order history</Link>}
+        {["customer", "seller"].includes(String(user.role || "customer").toLowerCase()) && <Link role="menuitem" onClick={() => { setProfileOpen(false); closeMenu(); }} href="/messages" className="block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Messages</Link>}
         <button role="menuitem" type="button" onClick={handleLogout} className="w-full rounded-lg px-4 py-2.5 text-left text-sm font-semibold text-red-600 hover:bg-red-50">Log out</button>
       </div>}
     </div>;
