@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Product Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="/">Shop Catalog</a>
+      <nav><a href="/">View Catalog</a></nav>
+    </div>
+  </header>
+
+  <main class="container admin-layout">
+    <section class="hero">
+      <p class="eyebrow">ADMIN AREA</p>
+      <h1>Manage products</h1>
+      <p>Add a new product or update an existing product.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Admin access</h2>
+      <label for="adminKey">Demo Admin API key</label>
+      <input id="adminKey" type="password" placeholder="Enter key from your .env file">
+      <p class="hint">For this standalone module demo only. Replace this with your team's real Admin login.</p>
+    </section>
+
+    <section class="panel">
+      <h2 id="formHeading">Add a product</h2>
+      <form id="productForm">
+        <input type="hidden" id="productId">
+        <label for="name">Product name *</label>
+        <input id="name" maxlength="150" required>
+        <label for="description">Description *</label>
+        <textarea id="description" rows="4" required></textarea>
+        <div class="form-row">
+          <div><label for="price">Price (BDT) *</label><input id="price" type="number" min="0.01" step="0.01" required></div>
+          <div><label for="categoryId">Category *</label><select id="categoryId" required><option value="">Choose category</option></select></div>
+        </div>
+        <label for="imageUrl">Image URL (optional)</label>
+        <input id="imageUrl" type="url" maxlength="500" placeholder="https://example.com/product.jpg">
+        <div class="form-actions">
+          <button type="submit" id="saveButton">Add product</button>
+          <button type="button" id="cancelEdit" class="secondary" hidden>Cancel edit</button>
+        </div>
+        <p id="formMessage" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Existing products</h2>
+      <p id="listMessage" class="status">Loading products...</p>
+      <div id="adminProductList" class="admin-product-list"></div>
+    </section>
+  </main>
+</body>
+</html>
